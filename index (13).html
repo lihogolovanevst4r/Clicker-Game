@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Power Clicker</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:500 16px Fredoka,system-ui,sans-serif;color:#fff;background:linear-gradient(#3a8fd9,#2f7d46);text-align:center;transition:background .4s}
+body.Moon{background:linear-gradient(#0c0a24,#54546a)}
+body.Christmas{background:linear-gradient(#14305c,#8fb4d6)}
+main{max-width:520px;margin:auto;padding:150px 12px 190px}
+:root{--a:#ffd95a;--b:#ff5a2a}
+#hud{max-width:190px;font-size:14px;position:fixed;top:8px;left:8px;z-index:4;text-align:left;background:#1a1836e6;border-radius:14px;padding:8px 12px;line-height:1.35}
+.tier{display:block;font-size:34px;font-weight:700;background:linear-gradient(90deg,var(--a),var(--b),var(--a));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 2s linear infinite}
+@keyframes flow{to{background-position:200%}}
+#dummy{display:inline-block;font-size:80px;animation:bob 1.6s ease-in-out infinite;transform-origin:bottom}
+#dummy.hurt{animation:hurt .8s}
+@keyframes bob{50%{transform:scale(1.06,.94)}}
+@keyframes hurt{15%{transform:rotate(-35deg) scale(1.2);filter:brightness(3)}35%{transform:rotate(28deg)}55%{transform:rotate(-18deg)}75%{transform:rotate(9deg)}}
+.follow{position:fixed;left:0;top:0;font-size:36px;pointer-events:none;z-index:3}
+#login{position:fixed;inset:0;z-index:8;display:grid;place-content:center;justify-items:center;background:#14122c}
+button,input,select{font:inherit;border:0;border-radius:12px;padding:10px 14px;margin:3px}
+button{background:#232046;color:#fff;cursor:pointer;box-shadow:0 4px 0 #0006}
+button:active{transform:translateY(3px);box-shadow:none}
+button.on{background:#d93a9b}
+button:disabled{opacity:.5}
+.box{background:#1a1836cc;border-radius:18px;padding:12px;margin:10px 0}
+#click{position:fixed;left:50%;bottom:12px;translate:-50% 0;z-index:4;width:150px;height:150px;border-radius:50%;font-size:34px;font-weight:700;background:linear-gradient(135deg,var(--a),var(--b),var(--a));background-size:200% 200%;animation:flow 2s linear infinite;text-shadow:0 2px 4px #0008;touch-action:manipulation}
+.big{font-size:60px;display:block}
+.bar{height:14px;background:#0007;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:#5dff8c}
+.pet{display:inline-block;width:135px;vertical-align:top;border-radius:14px;padding:8px;margin:4px;border:3px solid var(--c);background:#0005}
+.pet button{font-size:13px;padding:5px 8px}
+.chroma{animation:hue 2s linear infinite}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+#fx{position:fixed;inset:0;display:none;place-items:center;z-index:5;background:#05040ff2;overflow:hidden;font-size:26px;transition:background .25s}
+#fx{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+#fx>*{grid-area:1/1}
+#fx.Chroma{animation:hue 1.2s linear infinite}
+.rays{position:absolute;left:calc(50% - 110vmax);top:calc(50% - 110vmax);z-index:-1;width:220vmax;height:220vmax;border-radius:50%;opacity:.45;animation:spin 6s linear infinite;-webkit-mask:radial-gradient(#000,transparent 60%);mask:radial-gradient(#000,transparent 60%)}
+@keyframes spin{to{rotate:360deg}}
+.shell{width:150px;height:195px;border-radius:50%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 70%);box-shadow:0 0 50px var(--c);z-index:1}
+.shell svg,.cracks{width:100%;height:100%;fill:none}
+.cracks{z-index:2;pointer-events:none}
+.ring{width:80px;height:80px;border-radius:50%;border:8px solid var(--c)}
+.bit{width:14px;height:14px;border-radius:3px;z-index:2}
+.shard{position:absolute;inset:0;z-index:3;background:linear-gradient(135deg,#fff,#ffe38a 40%,#7a5cff)}
+.prize{z-index:4;text-shadow:0 2px 8px #000}
+.float{position:fixed;left:50%;bottom:150px;z-index:4;font-weight:700;pointer-events:none}
+body.Underwater{background:linear-gradient(#0a7ea8,#03213f)}
+body.Pirate{background:linear-gradient(#e08a4a,#1d3f63)}
+#msg{position:fixed;bottom:170px;left:0;right:0;pointer-events:none;font-size:20px;text-shadow:0 2px 4px #000;z-index:9}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.fxc{position:absolute;inset:0;z-index:2;pointer-events:none}
+.word{align-self:start;margin-top:9vh;z-index:5;display:flex;gap:4px;font-size:clamp(46px,15vw,110px);font-weight:700}
+.word span{background:linear-gradient(#fff,#ffd23e 55%,#ff8a00);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px #ffd23e)}
+.moon{width:min(92vw,520px);aspect-ratio:1;border-radius:50%;z-index:-1;background:radial-gradient(circle at 40% 35%,#fff,#ffe9a8 35%,#8c74ff 60%,transparent 70%)}
+.halo{width:300px;height:300px;border-radius:50%;border:3px dashed #ffe38a;z-index:1}
+.claim{align-self:end;margin-bottom:8vh;z-index:6}
+.fly{position:fixed;z-index:7;pointer-events:none;font-size:28px}
+body.Snowy{background:linear-gradient(#b8dcff,#3d5a80)}
+body.Mines{background:linear-gradient(#3b2a1e,#0d0908)}
+#ask{position:fixed;inset:0;z-index:6;display:none;place-content:center;justify-items:center;background:#000c;padding:20px;font-size:22px}
+</style>
+</head>
+<body>
+<div id="msg"></div>
+<div id="hud"></div>
+<main><div id="nav"></div><div class="box"><span id="dummy"></span><div id="hitbox"></div></div><div class="box" id="eggbox"></div><div id="tabs"></div><div class="box" id="panel"></div></main>
+<button id="click" data-a="click">CLICK</button>
+<div id="login"><h1>Power Clicker</h1><input id="user" placeholder="Username" autocomplete="username"><input id="pass" type="password" placeholder="Password (6+)" autocomplete="current-password"><div><button id="in">Log in</button><button id="new">Create account</button></div><p id="err"></p></div>
+<div id="fx"></div><div id="ask"><p id="asktext"></p><div><button id="yes">Yes, I am sure</button><button id="no">Cancel</button></div></div>
+<script>
+const $=s=>document.querySelector(s), now=()=>Date.now();
+const tiers=['E-','E','E+'];
+'F C B A S SS SSS Q UQ QUQ M MI'.split(' ').forEach(l=>tiers.push(l+'-',l,l+'+'));
+tiers.push('V-','V','V+','VF--','VF-','VF','VF+','VFF-','VFF-+','VFF','VFF+','VFF++');
+const costs=[20000];
+for(let r=1;r<tiers.length-1;r++)costs[r]=costs[r-1]*(tiers[r+1].replace(/[+-]+$/,'')!==tiers[r].replace(/[+-]+$/,'')?5:3);
+
+// rarity: chance, delete refund (share of egg price), color
+const R={Common:[50,.1,'#aaa'],Rare:[28,.25,'#3b8bff'],Epic:[14,.5,'#b45cff'],Legendary:[5,1.5,'#ffc928'],Mythic:[2,3,'#ff3b45'],Chroma:[1,10,'#ff66dd'],Godly:[.2,20,'#fff3b0']};
+const rn=Object.keys(R);
+const eggs={
+ Spawn:{price:200,cur:'coins',pets:'🐶Dog:1.1,🐱Cat:1.2,🐟Fish:1.4,🐻Polar Bear:1.7,🐲Dragon:2,🐉Hydra:2.5'},
+ Moon:{price:200000,cur:'coins',pets:'👽Basic Alien:3,⭐Star:5,⚛️Matter:7,☄️Meteor:10,🌀Antimatter:15,💎Moon\'s Shard:20,🌙Moon God:30'},
+ Christmas:{price:1e6,cur:'ornaments',pets:'⛄Snow:2,🎁Present:3,🎄Christmas Tree:5,🔴Ornament:6,🔔Bells:8,🌟Christmas Star:10'},
+ Underwater:{price:30e6,cur:'coins',pets:'🌿Seaweed:25,✴️Starfish:35,🐠Clownfish:50,🦈Shark:75,🐋Blue Whale:100,🦷Megalodon:150,🧔Father of Megalodons:300'},
+ Pirate:{price:1.5e9,cur:'coins',pets:'🏴‍☠️Pirate:125,⛵Sailboat:175,☠️Sunken Pirate:200,🛶Sunken Sailboat:250,🐙Seabeast:350,🐉Leviathan:500,👑Pirate King:1000'},
+ Snowy:{price:25e9,cur:'coins',pets:'❄️Mountain Snow:500,🪨Snowy Rock:750,⚪Snowball:900,🐻‍❄️Mountain Polar Bear:1250,🦋Snowy Manta:1500,🐲Frozen Dragon:1750,👸Snowy Goddess:3000'},
+ Mines:{price:65e9,cur:'coins',pets:'🗿Stone:2000,⚫Coal:2250,⛓️Iron:2500,🟢Emerald:3000,🔵Sapphire:3500,💠Diamond:4000,💎Perfect Diamond:6000'}};
+const P={};
+for(const id in eggs)eggs[id].pets=eggs[id].pets.split(',').map((s,i)=>{
+ const [a,m]=s.split(':'), icon=[...a.match(/^[^A-Z]+/)[0]].join(''), name=a.slice(icon.length);
+ P[name]={icon,name,m:+m,r:rn[i],egg:id};return name});
+const places={Spawn:['🧍','Dummy',.5,'coins'],Moon:['👽','Alien',.75,'coins'],Christmas:['🎄','Christmas tree',1,'ornaments'],Underwater:['🔱','Poseidon',1,'coins'],Pirate:['🏴‍☠️','pirate',1.5,'coins'],Snowy:['☃️','yeti',2,'coins'],Mines:['🪨','rock golem',3,'coins']};
+const gates={Moon:{reb:3,cost:150000},Underwater:{reb:6,cost:25e6},Pirate:{reb:9,cost:1e9},Snowy:{reb:11,cost:20e9},Mines:{reb:12,cost:50e9}};
+// artifacts: icon, name, rarity, location (null = anywhere), bonuses
+const ART={furr:['🐾',"Pet's Fur",'Common','Spawn',{coins:1.1}],sapphire:['🔷','Sapphire','Rare','Mines',{str:1.1,coins:1.05}],
+ icicles:['🧊','Icicles','Epic','Snowy',{str:1.2,luck:1.1}],necklace:['📿',"Dragon's Necklace",'Legendary',null,{str:1.25,coins:1.1,alk:1.3}],
+ star:['🌠','Star Particle','Mythic','Moon',{str:1.25,coins:1.1}],diamond:['💎','Diamond','Mythic','Mines',{luck:1.25,str:1.1,coins:1.1}],
+ bells:['🎐','Jingle Bells','Chroma','Christmas',{luck:1.5}]};
+// rarity: find chance, upgrade price, price growth
+const AR={Common:[.05,1000,2],Rare:[.025,5e4,2],Epic:[.01,1e7,2],Legendary:[.005,2.5e8,2.5],Mythic:[.0025,1e9,3],Chroma:[.001,5e9,3.5],Godly:[.0005,25e9,4]};
+const LABEL={str:'strength',coins:'coins',luck:'luck',alk:'artifact luck'};
+// enchants: roll chance, strength multiplier
+const ENCH={Common:[49.5,1.1],Rare:[30,1],Epic:[15,2],Legendary:[4,2.5],Mythic:[1,5],Chroma:[.5,1]};
+const icon={coins:'🪙',ornaments:'🔴'};
+
+const fresh=()=>({str:0,coins:0,ornaments:0,reb:0,click:0,auto:false,speed:0,npc:0,luck:0,power:0,t:0,moon:false,un:{},saleT:0,luckT:0,art:{},tokens:0,buff:{},slots:0,pets:[],del:{},pot:{dmg:0,coin:0,sale:0,luck:0},dmgT:0,coinT:0,hit:{},name:''});
+let s=fresh(), place='Spawn', tab='Upgrades', last=0, acc=0;
+let auth=null, dirty=false, prev='', board=null, sort='reb';
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// local backup, only stamped when something changed
+function local(){if(!auth)return;const j=JSON.stringify({...s,t:0});if(j===prev)return;prev=j;s.t=now();dirty=true;put('pc:'+auth.name.toLowerCase(),s)}
+// GitHub Pages has no server, so accounts live in this browser
+async function api({action,name='',password='',token,data}){
+ const users=get('pc:users')||{}, key=name.toLowerCase();
+ const write=()=>{try{localStorage.setItem('pc:users',JSON.stringify(users))}catch(e){throw Error('This browser is blocking saves')}};
+ if(action==='top'){const top=k=>Object.values({...get('pc:friends'),...users}).map(u=>({name:u.name,value:u.data?.[k]||0})).sort((a,b)=>b.value-a.value).slice(0,10);
+  return{reb:top('reb'),str:top('str'),coins:top('coins')}}
+ if(!/^\w{3,16}$/.test(name))throw Error('Username: 3-16 letters, numbers or _');
+ const hash=async()=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key+':'+password)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+ let u=Object.hasOwn(users,key)?users[key]:null;
+ if(action==='register'){
+  if(password.length<6)throw Error('Password needs 6+ characters');
+  if(u)throw Error('That username is taken');
+  u=users[key]={name,pass:await hash(),data:null};u.token=u.pass;write()}
+ else if(!u)throw Error('Wrong username or password');
+ else if(action==='login'){if(await hash()!==u.pass)throw Error('Wrong username or password')}
+ else if(token!==u.token)throw Error('Please log in again');
+ if(action==='save'){u.data=data;write()}
+ return{name:u.name,token:u.token,data:u.data}}
+async function save(){local();if(!auth||!dirty)return;dirty=false;
+ try{await api({action:'save',...auth,data:s})}catch(e){dirty=true;say('Not saved: '+e.message)}}
+async function enter(action,extra){
+ $('#err').textContent='Loading...';
+ try{const j=await api({action,...extra});
+  auth={name:j.name,token:j.token};put('pc:auth',auth);
+  const b=get('pc:'+j.name.toLowerCase());
+  s=Object.assign(fresh(),b&&b.t>(j.data?.t||0)?b:j.data,{name:j.name});
+  s.pot={...fresh().pot,...s.pot};
+  dirty=true;$('#login').style.display='none';render();save()
+ }catch(e){$('#err').textContent=e.message}}
+async function loadBoard(){try{board=await api({action:'top'});render()}catch(e){say(e.message)}}
+
+const fmt=n=>n>=1e15?n.toExponential(2):Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:2}).format(n);
+const rebMult=()=>s.reb?2+.5*(s.reb-1):1;
+const worn=()=>s.pets.filter(p=>p.on);
+const petStr=q=>P[q.n].m*(ENCH[q.e]?.[1]||1);
+const petMult=()=>worn().reduce((t,q)=>t+petStr(q)-1,1);
+const artValue=(id,k)=>1+((ART[id][4][k]||1)-1)*(1+.1*(s.art[id]?.lvl||0));
+const artBonus=k=>Object.keys(s.art).filter(id=>s.art[id].on).reduce((t,id)=>t*artValue(id,k),1);
+// rare enchant: half of the pet's strength bonus also boosts coins
+const coinMult=()=>worn().reduce((t,q)=>t+(q.e==='Chroma'?(P[q.n].m-1)*.5:0),1)*artBonus('coins')*(buffed('coinDown')?.95:1);
+const ornMult=()=>worn().reduce((t,q)=>t+(q.e==='Rare'?(P[q.n].m-1)*.5:0),1);
+const buffed=k=>now()<(s.buff[k]||0);
+const rebCost=()=>cost(costs[s.reb]*(1-.05*worn().filter(q=>q.e==='Legendary').length));
+const power=()=>rebMult()*petMult()*1.1**s.power*(now()<s.dmgT?2:1)*artBonus('str')*(buffed('str10')?1.1:1)*(buffed('dice')?100:1);
+const clickCd=()=>Math.max(Math.max(1,10-s.reb),50-s.click)/100;
+const autoCd=()=>Math.max(Math.max(1,10-s.reb),100-s.speed)/100;
+const npcCd=()=>Math.max(Math.max(10,100-s.reb),300-s.npc)/10;
+const luck=()=>s.luck<=36?Math.min(30,1.1**s.luck):30*1.1**(s.luck-36);
+const ups={power:['Strength gain x1.1',400,2,()=>false],click:['Click cooldown -0.01s',50,2,()=>s.click>=40+s.reb],speed:['Auto clicker -0.01s',300,2,()=>s.speed>=90+s.reb],
+ npc:['Hit cooldown -0.1s',500,3,()=>s.npc>=200+s.reb],luck:['Luck x1.1',200,2,()=>s.luck>=36+s.reb]};
+const totalLuck=()=>luck()*(now()<s.luckT?2:1)*artBonus('luck')*(buffed('luck10')?1.1:1)*(buffed('luck2')?2:1);
+const odds=id=>{const w=eggs[id].pets.map(n=>R[P[n].r][0]*(rn.indexOf(P[n].r)>2?totalLuck():1)),t=w.reduce((a,b)=>a+b);return w.map(x=>x/t)};
+const merchant=()=>now()%600000<60000;
+function say(t){$('#msg').textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$('#msg').textContent='',2500)}
+const cost=n=>now()<s.saleT?Math.ceil(n*.9):Math.ceil(n);
+const potBase=k=>({dmg:5000,coin:10000,sale:20000,luck:15000})[k]*2**s.reb;
+// the auto clicker is never faster than the button
+const autoDelay=()=>Math.max(autoCd(),clickCd());
+const limited=()=>s.auto&&autoCd()<clickCd();
+const open=id=>!gates[id]||s.un[id]||(id==='Moon'&&s.moon);
+// selling always pays coins (2 ornaments = 1 coin)
+const value=p=>{const e=eggs[p.egg];return Math.floor(e.price*R[p.r][1]/(e.cur==='coins'?1:2))};
+function pay(cur,n){n=cost(n);if(s[cur]<n){say('Not enough '+cur);return false}s[cur]-=n;return true}
+
+function ask(text,yes){
+ $('#asktext').textContent=text;$('#ask').style.display='grid';
+ $('#yes').onclick=()=>{$('#ask').style.display='none';yes();local();render()};
+ $('#no').onclick=()=>$('#ask').style.display='none'}
+const risky=p=>rn.indexOf(p.r)>=3;
+function findArtifact(){
+ const boost=artBonus('alk');
+ for(const id of Object.keys(ART).reverse()){const [ic,name,r,where]=ART[id];
+  if(s.art[id]||(where&&where!==place)||Math.random()>=AR[r][0]*boost)continue;
+  s.art[id]={lvl:0,on:false};say(`${ic} ${r} artifact found: ${name}!`);shower($('#dummy'),ic,24);return}}
+function enchant(q){
+ if(!s.tokens)return say('You need an enchant token');
+ let x=Math.random()*100;const e=Object.keys(ENCH).find(k=>(x-=ENCH[k][0])<0)||'Common';
+ s.tokens--;q.e=e;say(`${P[q.n].name} got a ${e} enchant!`);shower($('#click'),'✨',20)}
+
+// wheel prizes: icon, text, chance %, timed buff
+const WHEEL=[['💨','Nothing',35],['📉','-5% coins',20,'coinDown'],['🍀','+10% luck',20,'luck10'],['💪','+10% strength',15,'str10'],
+ ['✨','2x luck',6.9,'luck2'],['💥','+10% of your strength',2.5],['💰','+50% of your coins',.5],['🎲','Gambling Dice: 100x strength',.1,'dice']];
+const HUES=['#666','#b23b3b','#2f9e57','#c96a1b','#7b46d1','#1f7fc4','#c9a11b','#e0358f'];
+async function spin(){
+ let x=Math.random()*100,i=WHEEL.findIndex(w=>(x-=w[2])<0);if(i<0)i=0;
+ const [ic,text,,buff]=WHEEL[i];
+ if(buff)s.buff[buff]=Math.max(now(),s.buff[buff]||0)+(buff==='dice'?60000:300000);
+ if(i===5)s.str*=1.1;if(i===6)s.coins*=1.5;
+ hatching=true;const f=$('#fx');f.className='';f.innerHTML='';f.style.cssText='display:grid';
+ try{
+  const wheel=add('',WHEEL.map((w,n)=>`<span style="position:absolute;inset:0;rotate:${n*45+22.5}deg;font-size:40px;padding-top:14px">${w[0]}</span>`).join(''),
+   `position:relative;width:300px;height:300px;border-radius:50%;border:8px solid #ffd23e;text-align:center;background:conic-gradient(${HUES.map((c,n)=>`${c} ${n*45}deg ${n*45+45}deg`).join()})`);
+  add('','▼','align-self:center;translate:0 -165px;font-size:44px;z-index:3;text-shadow:0 2px 6px #000');
+  wheel.animate([{rotate:'0deg'},{rotate:360*7-(i*45+22.5)+'deg'}],{duration:4200,easing:'cubic-bezier(.12,.7,.1,1)',fill:'forwards'});
+  await sleep(4400);
+  add('prize',`${ic} ${text}`,'align-self:end;margin-bottom:12vh;font-size:30px');burst(i>3?60:20,[HUES[i],'#fff']);
+  await sleep(1800);
+ }finally{f.style.display='none';f.innerHTML='';hatching=false}}
+
+const act={
+ click(){if(now()-last<clickCd()*1000)return;last=now();s.str+=power();pop('')},
+ go(id){
+  if(id==='Christmas'&&!s.reb)return say('Rebirth once to unlock Christmas');
+  if(!open(id)){const g=gates[id],c=cost(g.cost);if(s.reb<g.reb||s.coins<c)return say(`${id} needs tier ${tiers[g.reb]} and ${fmt(c)} coins`);s.coins-=c;s.un[id]=true;say(id+' unlocked forever!')}
+  place=id},
+ tab(t){tab=t;if(t==='Leaders')loadBoard()},
+ sort(k){sort=k},
+ mycode(){const c=btoa(JSON.stringify([s.name,s.reb,Math.floor(s.str),Math.floor(s.coins)]));$('#code').value=c;navigator.clipboard?.writeText(c).then(()=>say('Code copied. Send it to your friend.'),()=>say('Copy the code from the box'))},
+ addfriend(){try{const [name,reb,str,coins]=JSON.parse(atob($('#code').value.trim()));if(!/^\w{3,16}$/.test(name)||![reb,str,coins].every(n=>Number.isFinite(n)&&n>=0))throw 0;
+  if(name.toLowerCase()===s.name.toLowerCase())return say('That is your own code');
+  const all=get('pc:friends')||{};all[name.toLowerCase()]={name,data:{reb:Math.floor(reb),str,coins}};put('pc:friends',all);say(name+' added');loadBoard()}catch(e){say('That code does not work')}},
+ logout(){save().then(()=>{put('pc:auth',null);location.reload()})},
+ hit(){const [,,f,cur]=places[place];const got=Math.floor(s.str*f*(cur==='coins'?(now()<s.coinT?2:1)*coinMult():ornMult()));
+  if(now()<(s.hit[place]||0)||!got)return;
+  s.hit[place]=now()+npcCd()*1000;s[cur]+=got;say('+'+fmt(got)+' '+icon[cur]);findArtifact();
+  const d=$('#dummy');shower(d,icon[cur],14);d.classList.add('hurt');setTimeout(()=>{d.classList.remove('hurt');place='Spawn';render()},900)},
+ reb(){const c=rebCost();if(s.reb>=tiers.length-1||s.str<c)return say('Not enough strength');
+  // only strength, coins, ornaments and the discount reset
+  Object.assign(s,{reb:s.reb+1,str:0,coins:0,ornaments:0,saleT:0});shower($('#click'),'⭐',30);say('Rebirth! Tier '+tiers[s.reb]);findArtifact();place='Spawn'},
+ auto(){if(pay('coins',5000)){s.auto=true;findArtifact()}},
+ up(k){const [,base,x,max]=ups[k];if(max())return;if(!pay('coins',base*x**s[k]))return;s[k]++;findArtifact()},
+ slot(){if(s.slots<2&&pay('coins',[1e11,1e14][s.slots]))s.slots++},
+ egg(){const e=eggs[place];if(hatching)return;
+  if(s.pets.length>=40)return say('Inventory is full');if(!pay(e.cur,e.price))return;
+  const o=odds(place);let x=Math.random(),i=0;while(i<o.length-1&&x>o[i])x-=o[i++];
+  const n=e.pets[i],p=P[n],gone=s.del[n];
+  if(gone){s.coins+=value(p);say('Sold for '+fmt(value(p))+' 🪙')}else s.pets.push({n,on:false});
+  findArtifact();hatch(p,gone)},
+ autodel(n){if(!s.del[n]&&risky(P[n]))ask(`Are you sure you want to auto sell ${n} (${P[n].r})?`,()=>s.del[n]=true);else s.del[n]=!s.del[n]},
+ equip(i){const p=s.pets[i];if(p.on||s.pets.filter(q=>q.on).length<3+s.slots)p.on=!p.on;else say(`You can equip ${3+s.slots} pets`)},
+ remove(i){const q=s.pets[i],p=P[q.n];
+  const sell=()=>{const at=s.pets.indexOf(q);if(at<0)return;const v=value(p);s.coins+=v;s.pets.splice(at,1);say('Sold for '+fmt(v)+' 🪙')};
+  if(risky(p))ask(`Are you sure you want to delete your ${p.r} ${p.name}?`,sell);else sell()},
+ gacha(){if(!hatching&&pay('ornaments',1e10))spin()},
+ token(){if(pay('coins',5e8))s.tokens++},
+ enchant(i){const q=s.pets[i];if(s.tokens&&(q.e==='Legendary'||q.e==='Mythic'||q.e==='Chroma'))ask(`Replace the ${q.e} enchant on ${q.n}?`,()=>enchant(q));else enchant(q)},
+ wear(id){const a=s.art[id];if(a.on||Object.values(s.art).filter(x=>x.on).length<5)a.on=!a.on;else say('You can equip 5 artifacts')},
+ upart(id){const a=s.art[id],[,base,x]=AR[ART[id][2]];if(pay('coins',base*x**a.lvl))a.lvl++},
+ buy(k){if(merchant()&&pay('coins',potBase(k)))s.pot[k]++},
+ drink(k){if(!s.pot[k])return;if(k==='sale'&&now()<s.saleT)return say('Discount is already active');
+  s.pot[k]--;const key=k+'T';s[key]=Math.max(now(),s[key])+{dmg:600000,coin:600000,sale:150000,luck:300000}[k]},
+ swap(d){if(d==='c'){const n=Math.floor(s.ornaments/2);s.ornaments-=n*2;s.coins+=n}else{const n=Math.floor(s.coins);s.coins-=n;s.ornaments+=n*2}},
+ give(k){s[k]=Math.max(0,s[k]+(Number($('#amt').value)||0))},
+ addpet(){s.pets.push({n:$('#pet').value,on:false})},
+ delpet(){const i=s.pets.findIndex(p=>p.n===$('#pet').value);if(i>=0)s.pets.splice(i,1)},
+ reset(){if($('#sure').value==='RESET'){s=Object.assign(fresh(),{name:auth.name});place='Spawn'}else say('Type RESET first')}
+};
+
+// things flying out of an element
+function shower(from,what,n){
+ const r=from.getBoundingClientRect?.();if(!r)return;
+ for(let i=0;i<n;i++){const e=document.createElement('div');e.className='fly';e.textContent=what;
+  e.style.left=r.left+r.width/2-14+'px';e.style.top=r.top+r.height/2-14+'px';document.body.append(e);
+  const a=Math.random()*6.283,d=60+Math.random()*140;
+  e.animate([{transform:'scale(.3)'},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-60}px) scale(1.3)`,offset:.55},{transform:`translate(${Math.cos(a)*d*1.2}px,${Math.sin(a)*d+90}px) rotate(360deg)`,opacity:0}],900+Math.random()*400).onfinish=()=>e.remove()}}
+function pop(tag){
+ if(document.hidden)return;
+ $('#click').animate([{scale:1},{scale:.86},{scale:1.06},{scale:1}],180);
+ const n=document.createElement('div');n.className='float';n.textContent=tag+'+'+fmt(power());
+ n.style.marginLeft=(Math.random()*120-80)+'px';document.body.append(n);
+ n.animate([{opacity:1},{translate:'0 -70px',opacity:0}],600).onfinish=()=>n.remove()}
+
+let hatching=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const add=(cls,html='',css='')=>{const d=document.createElement('div');d.className=cls;d.innerHTML=html;d.style.cssText=css;$('#fx').append(d);return d};
+const zig=(x,y,a,len)=>{let d=`M${x} ${y}`;for(let i=0;i<6;i++){x+=Math.cos(a+Math.random()-.5)*len;y+=Math.sin(a+Math.random()-.5)*len;d+=` L${x} ${y}`}return d};
+function cracks(box,n,color){
+ box.innerHTML+=[...Array(n)].map(()=>`<path d="${zig(50,50,Math.random()*7,9)}" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/>`).join('')}
+function burst(n,colors){for(let i=0;i<n;i++){const a=Math.random()*7,r=120+Math.random()*320,b=add('bit','',`background:${colors[i%colors.length]}`);
+ b.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) rotate(700deg) scale(.2)`,opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.1,.7,.3,1)',fill:'forwards'})}}
+function wave(){add('ring').animate([{transform:'scale(0)',opacity:1},{transform:'scale(14)',opacity:0}],{duration:700,fill:'forwards'})}
+const shake=(el,px,ms)=>el.animate([...Array(12)].map((_,i)=>({translate:i<11?`${(Math.random()-.5)*px}px ${(Math.random()-.5)*px}px`:'0 0'})),ms);
+const rainbow='conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)';
+function shatter(){
+ // the whole screen breaks into triangles that fall away
+ const cols=5,rows=7,pts=[];
+ for(let y=0;y<=rows;y++)for(let x=0;x<=cols;x++)pts.push([x*100/cols+(x%cols?Math.random()*10-5:0),y*100/rows+(y%rows?Math.random()*8-4:0)]);
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const i=y*(cols+1)+x;
+  for(const t of [[i,i+1,i+cols+1],[i+1,i+cols+2,i+cols+1]]){
+   const q=t.map(k=>pts[k]),cx=(q[0][0]+q[1][0]+q[2][0])/3,cy=(q[0][1]+q[1][1]+q[2][1])/3;
+   const piece=add('shard','',`clip-path:polygon(${q.map(p=>p[0]+'% '+p[1]+'%').join(',')});transform-origin:${cx}% ${cy}%`);
+   piece.animate([{transform:'none',opacity:1},{transform:`translate(${(cx-50)*1.5}vw,${(cy-50)+60}vh) rotate(${Math.random()*360-180}deg)`,opacity:0}],{duration:1400,delay:250+Math.random()*250,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'})}}}
+
+// particle canvas inside the hatch screen
+function stage(){
+ const c=add('fxc'),cv=document.createElement('canvas');c.append(cv);
+ const g=cv.getContext?.('2d');if(!g)return{emit(){},bolt(){},crack(){},wipe(){}};
+ const W=cv.width=innerWidth,H=cv.height=innerHeight,X=W/2,Y=H/2;
+ let parts=[],lines=[];
+ const emit=(mode,n,colors)=>{for(let i=0;i<n;i++){const a=Math.random()*6.283,v=2+Math.random()*9,col=colors[i%colors.length];
+  const q={mode,col,a,r:2+Math.random()*4,life:1,d:.008+Math.random()*.012,x:X,y:Y,vx:Math.cos(a)*v,vy:Math.sin(a)*v};
+  if(mode==='in'||mode==='vortex'){q.dist=120+Math.random()*Math.max(W,H)*.6}
+  if(mode==='ember'){q.x=Math.random()*W;q.y=H+Math.random()*80;q.vx=Math.random()*2-1;q.vy=-2-Math.random()*5}
+  if(mode==='rain'){q.x=Math.random()*W;q.y=-Math.random()*H;q.vx=Math.random()-.5;q.vy=3+Math.random()*5;q.d=.003}
+  parts.push(q)}};
+ const path=(x,y,a,len,steps)=>{const p=[[x,y]];for(let i=0;i<steps;i++){x+=Math.cos(a+Math.random()*1.4-.7)*len;y+=Math.sin(a+Math.random()*1.4-.7)*len;p.push([x,y])}return p};
+ const bolt=col=>{const x=Math.random()*W;lines.push({p:path(x,0,Math.atan2(Y,X-x),H/18,10),col,w:4,life:1,d:.06})};
+ const crack=(n,col)=>{for(let i=0;i<n;i++)lines.push({p:path(X,Y,Math.random()*6.283,Math.max(W,H)/16,9),col,w:2+Math.random()*2,life:1,d:0})};
+ (function draw(){
+  if(!cv.isConnected)return;
+  g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
+  for(const q of parts){q.life-=q.d;let px=q.x,py=q.y;
+   if(q.mode==='in'||q.mode==='vortex'){q.a+=q.mode==='vortex'?.07:.02;q.dist*=q.mode==='vortex'?.975:.94;q.x=X+Math.cos(q.a)*q.dist;q.y=Y+Math.sin(q.a)*q.dist;if(q.dist<14)q.life=0;if(!px||px===X){px=q.x;py=q.y}}
+   else{q.x+=q.vx;q.y+=q.vy;if(q.mode==='burst'){q.vx*=.96;q.vy=q.vy*.96+.18}}
+   g.globalAlpha=Math.max(0,Math.min(1,q.life));g.strokeStyle=q.col;g.lineWidth=q.r;g.lineCap='round';
+   g.beginPath();g.moveTo(px,py);g.lineTo(q.x+.1,q.y+.1);g.stroke()}
+  for(const l of lines){l.life-=l.d;g.globalAlpha=Math.max(0,l.life);g.strokeStyle=l.col;g.lineWidth=l.w;g.shadowColor=l.col;g.shadowBlur=14;
+   g.beginPath();l.p.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()}
+  g.shadowBlur=0;
+  parts=parts.filter(q=>q.life>0);lines=lines.filter(l=>l.life>0);
+  requestAnimationFrame(draw)})();
+ return{emit,bolt,crack,wipe(){lines=[];parts=[]}}}
+
+const flash=(color='#fff',ms=600)=>{const d=add('','',`width:100%;height:100%;background:${color};z-index:5;pointer-events:none`);d.animate([{opacity:1},{opacity:0}],{duration:ms,fill:'forwards'})};
+const gold=['#fff','#ffe38a','#ffb300','#b9a5ff'];
+
+async function godly(p,fx,egg,rays){
+ const f=$('#fx');
+ // 1: darkness and a heartbeat
+ // clear the cracks and beams from the earlier stages
+ Array.from(f.children||[]).forEach(c=>{if(c!==rays&&c!==egg&&c.className!=='fxc')c.remove()});
+ fx.wipe();f.className='';f.style.background='#000';rays.style.opacity=0;f.style.setProperty('--c','#fff');
+ for(let i=0;i<3;i++){egg.animate([{scale:1},{scale:1.3},{scale:1}],350);wave();await sleep(700-i*150)}
+ // 2: the universe gets pulled into the egg
+ f.style.setProperty('--c','#ffe38a');
+ for(let i=0;i<14;i++){fx.emit('in',45,gold);shake(egg,6+i*2,180);egg.animate([{scale:1+i*.04},{scale:1+(i+1)*.04}],{duration:180,fill:'forwards'});await sleep(180)}
+ // 3: silence, then reality cracks
+ fx.wipe();await sleep(700);
+ for(let i=0;i<5;i++){fx.crack(3+i*2,'#fff');flash('#fff4',200);shake(f,20+i*18,300);await sleep(420-i*55)}
+ // 4: everything shatters
+ flash('#fff',900);egg.remove();fx.wipe();shatter();shake(f,110,900);
+ f.style.background='radial-gradient(#3a2480,#0b0524 55%,#000)';
+ await sleep(500);
+ // 5: the god descends
+ rays.style.opacity=.7;rays.style.background='repeating-conic-gradient(#ffe38a 0 4deg,transparent 4deg 15deg)';
+ const rays2=add('rays','',`background:repeating-conic-gradient(#b9a5ff 0 3deg,transparent 3deg 24deg);animation-direction:reverse;animation-duration:9s`);
+ add('moon').animate([{translate:'0 80vh',scale:.3},{translate:'0 0',scale:1}],{duration:1600,easing:'ease-out'});
+ for(let i=0;i<3;i++){const h=add('halo','',`width:${240+i*70}px;height:${240+i*70}px`);h.animate([{rotate:'0deg',scale:0},{rotate:'180deg',scale:1,offset:.15},{rotate:(i%2?-1:1)*1440+'deg',scale:1}],{duration:16000,fill:'forwards'})}
+ const prize=add('prize',`<div style="font-size:min(190px,45vw);filter:drop-shadow(0 0 40px #ffe38a)">${p.icon}</div>`);
+ prize.animate([{translate:'0 -90vh',scale:3},{translate:'0 0',scale:1}],{duration:1400,easing:'cubic-bezier(.2,.9,.3,1.2)'});
+ await sleep(1350);
+ flash('#ffe38a',700);shake(f,80,600);wave();fx.emit('burst',220,gold);
+ // 6: G O D L Y slams in letter by letter
+ const word=add('word',[...'GODLY'].map(l=>`<span style="opacity:0">${l}</span>`).join(''));
+ for(const letter of Array.from(word.children||[])){letter.style.opacity=1;letter.animate([{scale:6,opacity:0},{scale:1,opacity:1}],{duration:260,easing:'ease-in'});await sleep(270);shake(f,30,200);fx.emit('burst',30,gold)}
+ prize.innerHTML+=`<b style="font-size:36px">${p.name}</b><div style="color:#ffe38a">${p.m}x power</div>`;
+ prize.animate([{translate:'0 0'},{translate:'0 -14px'},{translate:'0 0'}],{duration:2200,iterations:Infinity});
+ // fireworks until claimed
+ let open=true;
+ const claim=document.createElement('button');claim.className='claim';claim.textContent='Claim';f.append(claim);
+ const done=new Promise(r=>claim.onclick=r);
+ (async()=>{while(open){fx.emit('rain',25,gold);fx.emit('burst',50,['#ff5ad0','#5ad8ff','#ffe38a']);fx.bolt('#ffe38a');await sleep(700)}})();
+ await Promise.race([done,sleep(12000)]);open=false}
+
+async function hatch(p,gone){
+ hatching=true;
+ const f=$('#fx'),rank=rn.indexOf(p.r),color=R[p.r][2];
+ f.className='';f.innerHTML='';f.style.cssText=`display:grid;--c:#cfd6ff`;
+ try{
+  const rays=add('rays'),fx=stage(),egg=add('shell','<svg viewBox="0 0 100 100" preserveAspectRatio="none"></svg>'),shell=egg.querySelector('svg');
+  const tint=c=>{f.style.setProperty('--c',c);rays.style.background=`repeating-conic-gradient(${c} 0 8deg,transparent 8deg 24deg)`};
+  tint('#cfd6ff');
+  egg.animate([{translate:'0 -70vh'},{translate:'0 30px',offset:.7},{translate:'0 0'}],600);
+  await sleep(650);
+  const wobble=async(times,deg)=>{for(let i=0;i<times;i++){egg.animate([{rotate:'0deg'},{rotate:-deg+'deg'},{rotate:deg+'deg'},{rotate:'0deg'}],320);await sleep(360)}};
+  fx.emit('in',50,[color,'#fff']);await wobble(2,12);cracks(shell,2,'#333');fx.emit('in',70,[color,'#fff']);await wobble(1,18);
+  if(rank>=3){ // legendary: gold flash and shockwave
+   tint('#ffc928');f.style.background='#7a5600';wave();burst(30,['#ffe680','#fff']);shake(f,24,500);cracks(shell,2,'#7a4a00');for(let i=0;i<3;i++){fx.bolt('#fff2a8');fx.bolt('#ffc928');fx.emit('burst',25,gold);flash('#ffd23e55',200);await wobble(1,18+i*3)}}
+  if(rank>=4){ // mythic: screen cracks, red beam
+   tint('#ff2638');f.style.background='#4d0008';
+   const screen=add('','<svg class="cracks" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>','width:100%;height:100%').firstChild;
+   cracks(screen,6,'#fff');shake(f,44,600);wave();
+   const beam=()=>add('','',`width:26px;height:120vh;background:linear-gradient(90deg,transparent,#ff5560,#fff,#ff5560,transparent);transform-origin:center`).animate([{scale:'0 1'},{scale:'1.6 1'},{scale:'1 1'}],{duration:500,fill:'forwards'});
+   beam();burst(35,['#ff2638','#ffb0b0']);for(let i=0;i<4;i++){fx.emit('ember',60,['#ff2638','#ff8a00','#ffd23e']);fx.bolt('#ff5560');shake(f,18,250);await wobble(1,24)}
+   if(rank>=5){ // chroma: more cracks, rainbow beams
+    cracks(screen,9,'#fff');f.style.background=rainbow;rays.style.background=rainbow;rays.style.opacity=.8;
+    f.style.setProperty('--c','#fff');f.className='Chroma';shake(f,60,900);
+    for(let i=0;i<8;i++){wave();fx.emit('vortex',70,['#f33','#ff0','#3f6','#3ef','#f3f']);flash('#fff3',150);await sleep(230)}
+    await wobble(3,30)}}
+  if(rank===6){await godly(p,fx,egg,rays);if(gone)say('Auto sold')}
+  else{
+  egg.remove();flash('#fff',500);wave();setTimeout(wave,150);burst(20+rank*12,[color,'#fff']);
+  fx.wipe();fx.emit('burst',60+rank*50,[color,'#fff','#ffe38a']);fx.emit('rain',rank*25,[color,'#fff']);
+  tint(color);
+  const prize=add('prize',`<div style="font-size:${rank>=3?150:110}px">${p.icon}</div><b>${p.name}</b><div style="color:${color}">${p.r}, ${p.m}x</div>${gone?'<div>Auto sold</div>':''}`);
+  prize.animate([{scale:0,rotate:'-200deg'},{scale:1.25,rotate:'10deg'},{scale:1,rotate:'0deg'}],{duration:700,easing:'ease-out'});
+  prize.animate([{translate:'0 0'},{translate:'0 -10px'},{translate:'0 0'}],{duration:900,iterations:Infinity});
+  await sleep(rank>=3?2800:1600);}
+ }finally{f.style.display='none';f.className='';f.innerHTML='';hatching=false}
+}
+
+const btn=(a,label,arg='',cls='')=>`<button data-a="${a}" data-v="${arg}" class="${cls}">${label}</button>`;
+const left=t=>Math.ceil((t-now())/1000);
+
+function panel(){
+ if(tab==='Upgrades')return (s.auto?'':btn('auto',`Buy auto clicker, ${fmt(cost(5000))} 🪙`))+`<p>Each rebirth adds 1 extra level to the limit of every upgrade.</p>`+(s.slots<2?btn('slot',`+1 pet slot (${s.slots+1}/2)<br>${fmt(cost([1e11,1e14][s.slots]))} 🪙`):'<p>Pet slots maxed (5)</p>')+Object.entries(ups).map(([k,[t,b,x,max]])=>btn('up',`${t}<br>${max()?'Max':fmt(cost(b*x**s[k]))+' 🪙'}`,k)).join('')+`<p>Click ${clickCd()}s, auto ${s.auto?autoDelay()+'s':'off'}, hit ${npcCd()}s, luck x${luck().toFixed(2)}</p>`+(limited()?`<p>⚠️ Your auto clicker cooldown (${autoCd()}s) is less than your button cooldown (${clickCd()}s), so it clicks every ${clickCd()}s. Upgrade click cooldown.</p>`:'');
+ if(tab==='Rebirth'){const c=costs[s.reb]&&rebCost();return !c?'<p>Max tier reached</p>':`<p>${tiers[s.reb]} to ${tiers[s.reb+1]}<br>Strength, coins, ornaments and the discount reset. Pets, artifacts, upgrades, potions and locations stay.</p><p>${fmt(s.str)} / ${fmt(c)}</p><div class="bar"><i style="width:${Math.min(100,s.str/c*100)}%"></i></div>${btn('reb','Rebirth')}`}
+ if(tab==='Pets')return `<p>${s.pets.length}/40 pets, equip ${3+s.slots}</p><p>Enchant tokens: ${s.tokens} ${btn('token',`Buy 1, ${fmt(cost(5e8))} 🪙`)}<br><small>Common 49.5% (1.1x strength), Rare 30% (ornament bonus), Epic 15% (2x), Legendary 4% (2.5x, -5% rebirth price), Mythic 1% (5x), Chroma 0.5% (coin bonus)</small></p>`+(s.pets.map((q,i)=>{const p=P[q.n];return `<div class="pet" style="--c:${R[p.r][2]}"><span class="big ${p.r==='Chroma'?'chroma':''}">${p.icon}</span>${p.name}<br>${fmt(petStr(q))}x${q.e?`<br>✨ ${q.e}`:''}<br>${btn('equip',q.on?'Unequip':'Equip',i,q.on?'on':'')}${btn('enchant','Enchant',i)}${q.on?'':btn('remove','Sell',i)}</div>`}).join('')||'<p>Open an egg to get your first pet.</p>');
+ if(tab==='Artifacts')return `<p>Equip up to 5. Find them by hitting, upgrading, rebirthing and opening eggs.</p>`+Object.entries(ART).map(([id,[ic,name,r,where,bonus]])=>{const a=s.art[id];return `<div class="pet" style="--c:${R[r][2]}"><span class="big">${a?ic:'❔'}</span>${name}<br>${r}, ${+(AR[r][0]*100).toFixed(2)}%<br><small>${where||'Anywhere'}<br>${Object.keys(bonus).map(k=>+artValue(id,k).toFixed(2)+'x '+LABEL[k]).join('<br>')}</small><br>${a?btn('wear',a.on?'Unequip':'Equip',id,a.on?'on':'')+btn('upart',`Lv ${a.lvl+1}: ${fmt(cost(AR[r][1]*AR[r][2]**a.lvl))} 🪙`,id):'Not found'}</div>`}).join('');
+ if(tab==='Gacha')return btn('gacha',`Spin the wheel, ${fmt(cost(1e10))} 🔴`)+WHEEL.map(w=>`<p>${w[0]} ${w[1]}: ${w[2]}%${w[3]&&buffed(w[3])?` (active ${left(s.buff[w[3]])}s)`:''}</p>`).join('')+'<small>Buffs last 5 minutes. Gambling Dice lasts 1 minute.</small>';
+ if(tab==='Potions')return (merchant()?`<p>The merchant is here!</p>${btn('buy',`2x strength, ${fmt(cost(potBase('dmg')))} 🪙`,'dmg')}${btn('buy',`2x coins, ${fmt(cost(potBase('coin')))} 🪙`,'coin')}${btn('buy',`10% discount (2:30), ${fmt(cost(potBase('sale')))} 🪙`,'sale')}${btn('buy',`2x luck (5 min), ${fmt(cost(potBase('luck')))} 🪙`,'luck')}`:`<p>Merchant arrives in ${Math.ceil((600000-now()%600000)/1000)}s</p>`)+`<p>${btn('drink',`Drink strength (${s.pot.dmg})`,'dmg')}${btn('drink',`Drink coin (${s.pot.coin})`,'coin')}${btn('drink',`Drink discount (${s.pot.sale})`,'sale')}${btn('drink',`Drink luck (${s.pot.luck})`,'luck')}</p>`;
+ if(tab==='Leaders')return [['reb','Tier'],['str','Strength'],['coins','Coins']].map(([k,t])=>btn('sort',t,k,sort===k?'on':'')).join('')+`<p><input id="code" placeholder="Score code">${btn('mycode','Copy my code')}${btn('addfriend','Add friend')}<br><small>Friends play on their own device, so swap codes to compare. Send a new code to update your score.</small></p>`+(board?board[sort].map((u,i)=>`<p>${i+1}. ${u.name}: <b>${sort==='reb'?tiers[u.value]||'?':fmt(u.value)}</b></p>`).join(''):'<p>Loading...</p>');
+ return `<p>Logged in as ${s.name}</p>${btn('logout','Log out')}`+(s.name.toLowerCase()==='kirill33423'?`<p><input id="amt" type="number" placeholder="Amount (minus removes)"><br>${btn('give','Strength','str')}${btn('give','Coins','coins')}${btn('give','Ornaments','ornaments')}<br><select id="pet">${Object.keys(P).map(n=>`<option>${n}</option>`).join('')}</select>${btn('addpet','Add pet')}${btn('delpet','Remove pet')}</p>`:'')+`<p><input id="sure" placeholder="Type RESET">${btn('reset','Erase my save')}</p>`;
+}
+
+// only redraw a section when it changed, so animations and inputs survive
+const cache={};
+const set=(id,html)=>{if(cache[id]!==html){cache[id]=html;$('#'+id).innerHTML=html}};
+function render(){
+ if(!auth)return;
+ const e=eggs[place],[face,who,f]=places[place],cd=left(s.hit[place]||0),o=odds(place);
+ document.body.className=place;
+ // every tier gets its own colors
+ const hue=(40+s.reb*47)%360,root=document.documentElement.style;
+ root.setProperty('--a',`hsl(${hue} 100% 65%)`);root.setProperty('--b',`hsl(${(hue+60)%360} 95% 55%)`);
+ set('hud',`<span class="tier">${tiers[s.reb]}</span>💪 ${fmt(s.str)}<br>🪙 ${fmt(s.coins)}<br>🔴 ${fmt(s.ornaments)}${left(s.dmgT)>0?`<br>⚔️ ${left(s.dmgT)}s`:''}${left(s.coinT)>0?` 💰 ${left(s.coinT)}s`:''}${left(s.saleT)>0?` 🏷️ ${left(s.saleT)}s`:''}${left(s.luckT)>0?` 🍀 ${left(s.luckT)}s`:''}`);
+ set('nav',Object.keys(places).map(id=>{const locked=id==='Christmas'?!s.reb:!open(id);
+  return btn('go',!locked?id:id==='Christmas'?'🔒 '+id:`🔒 ${id}, ${tiers[gates[id].reb]} and ${fmt(cost(gates[id].cost))} 🪙`,id,place===id?'on':'')}).join(''));
+ set('dummy',face);
+ set('hitbox',btn('hit',cd>0?`Wait ${cd}s`:`Hit the ${who} for ${fmt(Math.floor(s.str*f*(places[place][3]==='coins'?(now()<s.coinT?2:1)*coinMult():ornMult())))}`)+(place==='Christmas'?'<br>'+btn('swap','All ornaments to coins (2:1)','c')+btn('swap','All coins to ornaments (1:2)','o'):''));
+ set('eggbox',`${btn('egg',`Open egg, ${fmt(cost(e.price))} ${icon[e.cur]}`)}<br>${e.pets.map((n,i)=>btn('autodel',`${P[n].icon} ${+(o[i]*100).toFixed(2)}%${s.del[n]?' ❌':''}`,n.replace(/'/g,'&#39;'))).join('')}<br><small>Tap a pet to auto sell it.</small>`);
+ set('tabs',['Upgrades','Rebirth','Pets','Artifacts','Gacha','Potions','Leaders','Account'].map(t=>btn('tab',t,t,tab===t?'on':'')).join(''));
+ set('panel',panel());
+}
+
+function run(b){const a=b.dataset.a,v=b.dataset.v;act[a](['equip','remove','enchant'].includes(a)?+v:v);local();render()}
+document.addEventListener('pointerdown',ev=>{const b=ev.target.closest('[data-a]');if(b&&auth){ev.preventDefault();run(b)}});
+document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.dataset?.a&&auth){ev.preventDefault();run(ev.target)}});
+
+// equipped pets chase the mouse or finger
+let mx=innerWidth/2,my=innerHeight/2;const followers=[];
+for(const type of ['pointermove','pointerdown'])addEventListener(type,ev=>{mx=ev.clientX;my=ev.clientY});
+function follow(){
+ const on=auth?s.pets.filter(p=>p.on):[];
+ while(followers.length<on.length){const el=document.createElement('div');el.className='follow';document.body.append(el);followers.push({el,x:mx,y:my})}
+ while(followers.length>on.length)followers.pop().el.remove();
+ followers.forEach((m,i)=>{const p=P[on[i].n];
+  m.x+=(mx+(i-(on.length-1)/2)*46-m.x)*(.12-i*.02);m.y+=(my+42-m.y)*(.12-i*.02);
+  if(m.el.textContent!==p.icon)m.el.textContent=p.icon;
+  m.el.classList.toggle('chroma',p.r==='Chroma');
+  m.el.style.transform=`translate(${m.x-18}px,${m.y+Math.sin(now()/200+i)*5}px)`});
+ requestAnimationFrame(follow)}
+
+const form=()=>({name:$('#user').value.trim(),password:$('#pass').value});
+$('#in').onclick=()=>enter('login',form());
+$('#new').onclick=()=>enter('register',form());
+$('#pass').onkeydown=ev=>{if(ev.key==='Enter')enter('login',form())};
+
+setInterval(()=>{
+ if(!auth)return;
+ if(s.auto){acc+=.1;let hit=false;while(acc>=autoDelay()-1e-9){acc-=autoDelay();s.str+=power();hit=true}if(hit)pop('🤖 ')}
+ render();
+},100);
+setInterval(local,2000);
+setInterval(save,10000);
+setInterval(()=>{if(auth&&tab==='Leaders')loadBoard()},30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+follow();
+const saved=get('pc:auth');if(saved)enter('load',saved);
+</script>
+</body>
+</html>
